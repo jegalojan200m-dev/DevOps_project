@@ -1,1 +1,429 @@
-I am writing my first line of code
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced UI Ecommerce · Tailwind + SweetAlert</title>
+  <!-- Tailwind via CDN + custom base styles -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Font Awesome for icons (optional, gives crisp look) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Font for modern typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <style>
+    /* smooth transitions & custom scroll */
+    * { font-family: 'Inter', sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(8px); }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 25px 30px -12px rgba(0, 0, 0, 0.15); }
+    .product-card { transition: all 0.25s ease; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .badge-pulse { animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd',
+              400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9',
+              800: '#5b21b6', 900: '#4c1d95',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-brand-50/30 antialiased">
+
+  <!-- ========== NAVBAR (advanced glass) ========== -->
+  <nav class="sticky top-0 z-50 mx-4 mt-4 rounded-2xl glass-card shadow-lg border border-white/50 backdrop-blur-md px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-bag-shopping text-2xl text-brand-600"></i>
+      <span class="text-xl font-semibold tracking-tight text-slate-800">LUXE<span class="text-brand-500">.</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+      <a href="#" class="hover:text-brand-600 transition">Home</a>
+      <a href="#" class="text-brand-600 border-b-2 border-brand-500 pb-1">Shop</a>
+      <a href="#" class="hover:text-brand-600 transition">Collections</a>
+      <a href="#" class="hover:text-brand-600 transition">About</a>
+    </div>
+    <div class="flex items-center gap-5">
+      <button onclick="showSearchAlert()" class="text-slate-600 hover:text-brand-600 transition text-xl">
+        <i class="fa-regular fa-magnifying-glass"></i>
+      </button>
+      <button onclick="showCartAlert()" class="relative text-slate-600 hover:text-brand-600 transition text-xl">
+        <i class="fa-regular fa-bag-shopping"></i>
+        <span id="cartBadge" class="absolute -top-2 -right-2 bg-brand-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm">2</span>
+      </button>
+      <button onclick="showProfileAlert()" class="text-slate-600 hover:text-brand-600 transition text-xl">
+        <i class="fa-regular fa-user"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== HERO SECTION ========== -->
+  <header class="max-w-7xl mx-auto px-6 mt-10 md:mt-14">
+    <div class="grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <span class="inline-block bg-brand-100 text-brand-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-5 tracking-wide">
+          <i class="fa-regular fa-star mr-1"></i> NEW SEASON
+        </span>
+        <h1 class="text-5xl md:text-6xl font-bold text-slate-800 leading-tight tracking-tight">
+          Elevate your <br/><span class="text-brand-600">everyday</span> style.
+        </h1>
+        <p class="text-slate-500 text-lg mt-5 max-w-md leading-relaxed">
+          Discover curated pieces with premium materials and effortless design.
+        </p>
+        <div class="flex flex-wrap gap-4 mt-8">
+          <button onclick="showShopAlert()" class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-8 py-3.5 rounded-full shadow-lg shadow-brand-200 transition-all duration-200 flex items-center gap-2">
+            Shop now <i class="fa-solid fa-arrow-right text-sm"></i>
+          </button>
+          <button onclick="showExploreAlert()" class="border border-slate-300 hover:border-brand-400 text-slate-700 font-medium px-8 py-3.5 rounded-full transition-all duration-200">
+            Explore lookbook
+          </button>
+        </div>
+      </div>
+      <div class="relative flex justify-center">
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600&auto=format&fit=crop&q=80" 
+             alt="hero fashion" 
+             class="rounded-3xl shadow-2xl object-cover w-full max-w-md h-auto border-8 border-white/60">
+        <div class="absolute -bottom-4 -left-4 bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-lg border border-white/70 flex items-center gap-3">
+          <div class="bg-brand-100 p-2 rounded-xl"><i class="fa-solid fa-truck-fast text-brand-600 text-xl"></i></div>
+          <div><p class="text-xs text-slate-500">Free shipping</p><p class="text-sm font-semibold text-slate-800">on orders over $150</p></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== CATEGORY PILLS ========== -->
+  <div class="max-w-7xl mx-auto px-6 mt-20">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-2xl font-semibold text-slate-800 tracking-tight">Shop by category</h2>
+      <button onclick="showAllCategoriesAlert()" class="text-brand-600 text-sm font-medium flex items-center gap-1 hover:underline">
+        View all <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mt-6">
+      <button onclick="showCategoryAlert('Outerwear')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-solid fa-jacket text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Outerwear</span>
+      </button>
+      <button onclick="showCategoryAlert('Footwear')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-solid fa-shoe-prints text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Footwear</span>
+      </button>
+      <button onclick="showCategoryAlert('Accessories')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-solid fa-glasses text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Accessories</span>
+      </button>
+      <button onclick="showCategoryAlert('Bags')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-solid fa-handbag text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Bags</span>
+      </button>
+      <button onclick="showCategoryAlert('Jewelry')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-regular fa-gem text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Jewelry</span>
+      </button>
+      <button onclick="showCategoryAlert('Essentials')" class="bg-white hover:bg-brand-50 border border-slate-200 hover:border-brand-200 rounded-xl p-4 text-center transition-all shadow-sm hover:shadow-md">
+        <i class="fa-solid fa-shirt text-2xl text-brand-500 mb-2"></i>
+        <span class="text-sm font-medium text-slate-700">Essentials</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== FEATURED PRODUCTS (advanced grid) ========== -->
+  <section class="max-w-7xl mx-auto px-6 mt-20">
+    <div class="flex items-end justify-between">
+      <div>
+        <p class="text-brand-500 text-sm font-semibold tracking-wider uppercase">Trending now</p>
+        <h2 class="text-3xl font-bold text-slate-800 mt-1">Featured picks</h2>
+      </div>
+      <button onclick="showViewAllProductsAlert()" class="text-sm font-medium text-slate-600 hover:text-brand-600 flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 hover:border-brand-300 transition">
+        View all <i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+      <!-- product 1 -->
+      <div class="product-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-4">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&auto=format&fit=crop&q=80" 
+               alt="Denim jacket" class="w-full h-56 object-cover rounded-xl">
+          <span class="absolute top-2 left-2 bg-brand-600 text-white text-[10px] font-bold px-2 py-1 rounded-full">BESTSELLER</span>
+        </div>
+        <div class="pt-3">
+          <p class="text-xs text-slate-400">Outerwear</p>
+          <h3 class="font-semibold text-slate-800 mt-1">Vintage denim jacket</h3>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-lg font-bold text-brand-600">$89.99</span>
+            <button onclick="addToCart('Vintage denim jacket')" class="bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 p-2 rounded-full transition">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- product 2 -->
+      <div class="product-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-4">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=400&auto=format&fit=crop&q=80" 
+               alt="Running shoes" class="w-full h-56 object-cover rounded-xl">
+          <span class="absolute top-2 left-2 bg-emerald-500 text-white text-[10px] font-bold px-2 py-1 rounded-full">NEW</span>
+        </div>
+        <div class="pt-3">
+          <p class="text-xs text-slate-400">Footwear</p>
+          <h3 class="font-semibold text-slate-800 mt-1">Aero running shoes</h3>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-lg font-bold text-brand-600">$124.00</span>
+            <button onclick="addToCart('Aero running shoes')" class="bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 p-2 rounded-full transition">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- product 3 -->
+      <div class="product-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-4">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&auto=format&fit=crop&q=80" 
+               alt="Leather bag" class="w-full h-56 object-cover rounded-xl">
+        </div>
+        <div class="pt-3">
+          <p class="text-xs text-slate-400">Bags</p>
+          <h3 class="font-semibold text-slate-800 mt-1">Minimal leather tote</h3>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-lg font-bold text-brand-600">$199.00</span>
+            <button onclick="addToCart('Minimal leather tote')" class="bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 p-2 rounded-full transition">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- product 4 -->
+      <div class="product-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden p-4">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&auto=format&fit=crop&q=80" 
+               alt="Sunglasses" class="w-full h-56 object-cover rounded-xl">
+          <span class="absolute top-2 left-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded-full">TRENDING</span>
+        </div>
+        <div class="pt-3">
+          <p class="text-xs text-slate-400">Accessories</p>
+          <h3 class="font-semibold text-slate-800 mt-1">Retro polarized shades</h3>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-lg font-bold text-brand-600">$59.99</span>
+            <button onclick="addToCart('Retro polarized shades')" class="bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 p-2 rounded-full transition">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PROMO BANNER ========== -->
+  <div class="max-w-7xl mx-auto px-6 mt-20">
+    <div class="bg-gradient-to-r from-brand-800 to-brand-600 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between text-white shadow-xl">
+      <div>
+        <p class="text-brand-200 text-sm font-medium tracking-wider">LIMITED TIME</p>
+        <h2 class="text-3xl md:text-4xl font-bold mt-2">Get 20% off your first order</h2>
+        <p class="text-brand-100 mt-2 max-w-md">Use code <span class="bg-white/20 px-3 py-1 rounded-full font-mono text-sm ml-1">WELCOME20</span> at checkout.</p>
+      </div>
+      <button onclick="showPromoAlert()" class="mt-6 md:mt-0 bg-white text-brand-700 hover:bg-brand-50 font-semibold px-8 py-3.5 rounded-full shadow-lg transition flex items-center gap-2">
+        Claim offer <i class="fa-solid fa-gift"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER (light) ========== -->
+  <footer class="max-w-7xl mx-auto px-6 mt-24 pb-12 text-slate-400 text-sm flex flex-col md:flex-row justify-between items-center border-t border-slate-200 pt-8">
+    <p>© 2025 LUXE. — all rights reserved.</p>
+    <div class="flex gap-6 mt-4 md:mt-0">
+      <a href="#" class="hover:text-brand-500 transition">Privacy</a>
+      <a href="#" class="hover:text-brand-500 transition">Terms</a>
+      <a href="#" class="hover:text-brand-500 transition">Contact</a>
+    </div>
+  </footer>
+
+  <!-- ========== SWEETALERT SCRIPTS ========== -->
+  <script>
+    // Cart counter (starts with 2 items)
+    let cartCount = 2;
+    const cartBadge = document.getElementById('cartBadge');
+
+    // Update cart badge and show SweetAlert
+    function addToCart(productName) {
+      cartCount++;
+      cartBadge.textContent = cartCount;
+
+      Swal.fire({
+        title: 'Added to cart!',
+        text: `${productName} has been added.`,
+        icon: 'success',
+        showConfirmButton: false,
+        timer: 1600,
+        background: '#ffffff',
+        iconColor: '#7c3aed',
+        confirmButtonColor: '#7c3aed',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl',
+        }
+      });
+    }
+
+    // search alert
+    function showSearchAlert() {
+      Swal.fire({
+        title: 'Search products',
+        input: 'text',
+        inputPlaceholder: 'Type a keyword...',
+        showCancelButton: true,
+        confirmButtonText: 'Search',
+        confirmButtonColor: '#7c3aed',
+        cancelButtonColor: '#94a3b8',
+        background: '#ffffff',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl',
+        }
+      }).then((result) => {
+        if (result.isConfirmed && result.value) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Searching...',
+            text: `You searched for "${result.value}".`,
+            timer: 1500,
+            showConfirmButton: false,
+            background: '#ffffff',
+          });
+        }
+      });
+    }
+
+    // cart alert
+    function showCartAlert() {
+      Swal.fire({
+        title: 'Your cart',
+        html: `<p class="text-slate-600">You have <strong>${cartCount}</strong> item(s) in your bag.</p>
+               <div class="mt-4 text-left text-sm text-slate-500 border-t border-slate-200 pt-3">
+                 <p>• Vintage denim jacket</p>
+                 <p>• Aero running shoes</p>
+               </div>`,
+        icon: 'info',
+        confirmButtonText: 'Continue shopping',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl',
+        }
+      });
+    }
+
+    // profile alert
+    function showProfileAlert() {
+      Swal.fire({
+        title: 'Welcome back, Alex!',
+        text: 'You are signed in as alex@luxe.com',
+        icon: 'success',
+        confirmButtonText: 'Go to profile',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl',
+        }
+      });
+    }
+
+    // shop / explore alerts
+    function showShopAlert() {
+      Swal.fire({
+        title: 'Shop new arrivals',
+        text: 'Explore our latest collection.',
+        icon: 'info',
+        confirmButtonText: 'Browse',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+      });
+    }
+
+    function showExploreAlert() {
+      Swal.fire({
+        title: 'Lookbook',
+        text: 'Coming soon — curated outfits for every season.',
+        icon: 'info',
+        confirmButtonText: 'Notify me',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+      });
+    }
+
+    // category alerts
+    function showCategoryAlert(category) {
+      Swal.fire({
+        title: category,
+        text: `Showing all ${category.toLowerCase()} items.`,
+        icon: 'success',
+        confirmButtonText: 'View',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+      });
+    }
+
+    function showAllCategoriesAlert() {
+      Swal.fire({
+        title: 'All categories',
+        html: `<div class="grid grid-cols-2 gap-2 text-left text-sm">
+          <span>🧥 Outerwear</span><span>👟 Footwear</span>
+          <span>👜 Bags</span><span>🕶️ Accessories</span>
+          <span>💎 Jewelry</span><span>👕 Essentials</span>
+        </div>`,
+        icon: 'info',
+        confirmButtonText: 'Close',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+      });
+    }
+
+    function showViewAllProductsAlert() {
+      Swal.fire({
+        title: 'Full collection',
+        text: 'You are viewing all featured products.',
+        icon: 'info',
+        confirmButtonText: 'Explore',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+      });
+    }
+
+    function showPromoAlert() {
+      Swal.fire({
+        title: '🎉 Offer claimed!',
+        html: `Your discount code <strong class="bg-brand-100 px-2 py-1 rounded">WELCOME20</strong> is ready.`,
+        icon: 'success',
+        confirmButtonText: 'Copy code',
+        confirmButtonColor: '#7c3aed',
+        background: '#ffffff',
+        customClass: {
+          popup: 'rounded-2xl shadow-xl',
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigator.clipboard?.writeText('WELCOME20');
+          Swal.fire({
+            title: 'Copied!',
+            text: 'Code copied to clipboard.',
+            icon: 'success',
+            timer: 1200,
+            showConfirmButton: false,
+            background: '#ffffff',
+          });
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
